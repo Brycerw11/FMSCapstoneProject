@@ -15,12 +15,19 @@
 	let defaultShapeSize = Math.round(0.155 * gameWidth);
 	// let defaultShapeSize = 150;
 
-	// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-success-340660/
-	const successSound = new Audio("../assets/audio/success-sfx.mp3");
-	successSound.volume = .75;
-	// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-balloon-inflate-4-184055/
-	const balloonInflateSound = new Audio("../assets/audio/balloon-inflate-3s.mp3");
-	balloonInflateSound.volume = .75 / 2;
+	// #region sound effects
+		// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-success-340660/
+		const successSound = new Audio("../assets/audio/success-sfx.mp3");
+		successSound.volume = .75;
+
+		// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-balloon-inflate-4-184055/
+		const balloonInflateSound = new Audio("../assets/audio/balloon-inflate-3s.mp3");
+		balloonInflateSound.volume = .75 / 2;
+
+		// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-error-mistake-sound-effect-incorrect-answer-437420/
+		const failSound = new Audio("../assets/audio/fail-sfx.mp3");
+		failSound.volume = .75;
+	// #endregion sound effects
 
 	// Vars for the game's core functionality
 	let inGame = false;
@@ -129,10 +136,12 @@ function setup() {
 		if(settingsObj.audioToggle === false){
 			successSound.volume = 0;
 			balloonInflateSound.volume = 0;
+			failSound.volume = 0;
 		}
 		else if(settingsObj.volume != undefined){
 			successSound.volume = (settingsObj.volume / 100);
 			balloonInflateSound.volume = (settingsObj.volume / 100) / 2;
+			failSound.volume = (settingsObj.volume / 100);
 		}
 	}
 
@@ -259,6 +268,7 @@ function updateShapeProgress(){
 
 function moveShapes(){
 	for(const shape of shapeList){
+		// Change this shape's direction by adding a random value in the range [-π/4 to π/4)
 		shape.direction += -(Math.PI / 4) + Math.random() * (Math.PI / 2);
 
 		let moveAngle = shape.direction;
@@ -268,8 +278,8 @@ function moveShapes(){
 		let nextX = shape.x + globalMoveSpeed * (deltams / 1000) * Math.cos(moveAngle);
 		let nextY = shape.y + globalMoveSpeed * (deltams / 1000) * Math.sin(moveAngle);
 
-		nextX = clamp(nextX, shape.size, gameWidth - shape.size);
-		nextY = clamp(nextY, shape.size, gameHeight - shape.size);
+		nextX = clamp(nextX, shape.size / 2, gameWidth - (shape.size / 2));
+		nextY = clamp(nextY, shape.size / 2, gameHeight - (shape.size / 2));
 
 		// Move the shape out of the way before checking for intersections
 		shape.x = -200;
@@ -308,6 +318,8 @@ function showRoundCompletePanel(){
 		
 		$("#next-round-button").text("Play Again");
 
+		failSound.play();
+
 		addGameToMetrics();
 	}
 	else{
@@ -319,19 +331,26 @@ function showRoundCompletePanel(){
 		$("#round-complete-text").text(`You made it through Round ${roundNum}!!! It took you ${timeLeft.toFixed(1)} seconds!`);
 		
 		// Find and show the status of the next round
-		let nextRoundShapes = (roundNum < roundProgression.length)? roundProgression[roundNum].numShapes : roundProgression[roundProgression.length -1].numShapes;
-		let nextRoundTimer = (roundNum < roundProgression.length)? roundProgression[roundNum].time : roundProgression[roundProgression.length -1].time;
-		let nextRoundShapeSize = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSize : roundProgression[roundProgression.length -1].shapeSize;
-		let nextRoundShapeSpeed = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSpeed : roundProgression[roundProgression.length -1].shapeSpeed;
+		roundNum++;
+		let nextRoundSettingsObj = roundProgression[roundProgression.length -1];
+
+		if(roundNum < roundProgression.length){
+			nextRoundSettingsObj = roundProgression[roundNum - 1];
+		}
+
+		
+		let nextRoundShapes = nextRoundSettingsObj.numShapes;
+		let nextRoundTimer = nextRoundSettingsObj.time;
+		let nextRoundShapeSize = nextRoundSettingsObj.shapeSize;
+		let nextRoundShapeSpeed = nextRoundSettingsObj.shapeSpeed;
 
 		let nextRoundShapeSizeLabel = `${nextRoundShapeSize * 100}%`;
 		let nextRoundShapeSpeedLabel = (nextRoundShapeSpeed == 0)? `` : `, moving at ${nextRoundShapeSpeed} units/second`;
 
-		let nextRoundStatusString = `Round ${roundNum + 1} is next! It will have ${nextRoundShapes} shapes at ${nextRoundShapeSizeLabel} of their maximum size${nextRoundShapeSpeedLabel}. You'll have ${nextRoundTimer / 1000} seconds to complete it. <br> If you wish to stop playing press the "Quit to Game Selection" button to properly save this game to your metrics.`;
+		let nextRoundStatusString = `Round ${roundNum} is next! It will have ${nextRoundShapes} shapes at ${nextRoundShapeSizeLabel} of their maximum size${nextRoundShapeSpeedLabel}. You'll have ${nextRoundTimer / 1000} seconds to complete it. <br> If you wish to stop playing press the "Quit to Game Selection" button to properly save this game to your metrics.`;
 		$("#next-round-info-text").show();
 		$("#next-round-info-text").html(nextRoundStatusString);
 		$("#next-round-button").text("Next Round")
-		roundNum++;
 
 		successSound.play();
 	}
@@ -365,16 +384,22 @@ const roundProgression = [
 function nextRound(){
 	$("#round-complete-panel").hide();
 
+	let roundSettingsObj = roundProgression[roundProgression.length -1];
+
 	// If the game is currently over, start a new one at round 1
 	if(timeRemaining <= 0){
 		roundNum = 1;
 	}
 	
-	let nextRoundShapes = (roundNum -1 < roundProgression.length)? roundProgression[roundNum - 1].numShapes : roundProgression[roundProgression.length -1].numShapes;
-	timeRemaining = (roundNum -1 < roundProgression.length)? roundProgression[roundNum - 1].time : roundProgression[roundProgression.length -1].time;
+	if(roundNum < roundProgression.length){
+		roundSettingsObj = roundProgression[roundNum - 1];
+	}
+	
+	let nextRoundShapes = roundSettingsObj.numShapes;
+	timeRemaining = roundSettingsObj.time;
 
-	let nextRoundShapeSize = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSize : roundProgression[roundProgression.length -1].shapeSize;
-	let nextRoundShapeSpeed = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSpeed : roundProgression[roundProgression.length -1].shapeSpeed;
+	let nextRoundShapeSize = roundSettingsObj.shapeSize;
+	let nextRoundShapeSpeed = roundSettingsObj.shapeSpeed;
 
 	generateShapeList(nextRoundShapes, defaultShapeSize * nextRoundShapeSize);
 
