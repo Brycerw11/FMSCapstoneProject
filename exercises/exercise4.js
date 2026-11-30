@@ -381,8 +381,8 @@ function nextRound(){
 		roundNum = 1;
 	}
 	
-	let nextRoundShapes = (roundNum -1 < roundProgression.length)? roundProgression[roundNum - 1].numShapes : roundProgression[roundProgression.length -1].numShapes;
-	timeRemaining = (roundNum -1 < roundProgression.length)? roundProgression[roundNum - 1].time : roundProgression[roundProgression.length -1].time;
+	let nextRoundShapes = (roundNum < roundProgression.length)? roundProgression[roundNum].numShapes : roundProgression[roundProgression.length -1].numShapes;
+	timeRemaining = (roundNum < roundProgression.length)? roundProgression[roundNum].time : roundProgression[roundProgression.length -1].time;
 
 	let nextRoundShapeSize = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSize : roundProgression[roundProgression.length -1].shapeSize;
 	let nextRoundShapeSpeed = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSpeed : roundProgression[roundProgression.length -1].shapeSpeed;
