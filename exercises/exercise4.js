@@ -136,10 +136,12 @@ function setup() {
 		if(settingsObj.audioToggle === false){
 			successSound.volume = 0;
 			balloonInflateSound.volume = 0;
+			failSound.volume = 0;
 		}
 		else if(settingsObj.volume != undefined){
 			successSound.volume = (settingsObj.volume / 100);
 			balloonInflateSound.volume = (settingsObj.volume / 100) / 2;
+			failSound.volume = (settingsObj.volume / 100);
 		}
 	}
 
