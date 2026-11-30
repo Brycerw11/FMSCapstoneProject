@@ -268,6 +268,7 @@ function updateShapeProgress(){
 
 function moveShapes(){
 	for(const shape of shapeList){
+		// Change this shape's direction by adding a random value in the range [-π/4 to π/4)
 		shape.direction += -(Math.PI / 4) + Math.random() * (Math.PI / 2);
 
 		let moveAngle = shape.direction;
@@ -277,8 +278,8 @@ function moveShapes(){
 		let nextX = shape.x + globalMoveSpeed * (deltams / 1000) * Math.cos(moveAngle);
 		let nextY = shape.y + globalMoveSpeed * (deltams / 1000) * Math.sin(moveAngle);
 
-		nextX = clamp(nextX, shape.size, gameWidth - shape.size);
-		nextY = clamp(nextY, shape.size, gameHeight - shape.size);
+		nextX = clamp(nextX, shape.size / 2, gameWidth - (shape.size / 2));
+		nextY = clamp(nextY, shape.size / 2, gameHeight - (shape.size / 2));
 
 		// Move the shape out of the way before checking for intersections
 		shape.x = -200;
