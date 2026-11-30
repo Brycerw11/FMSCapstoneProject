@@ -330,19 +330,28 @@ function showRoundCompletePanel(){
 		$("#round-complete-text").text(`You made it through Round ${roundNum}!!! It took you ${timeLeft.toFixed(1)} seconds!`);
 		
 		// Find and show the status of the next round
-		let nextRoundShapes = (roundNum < roundProgression.length)? roundProgression[roundNum].numShapes : roundProgression[roundProgression.length -1].numShapes;
-		let nextRoundTimer = (roundNum < roundProgression.length)? roundProgression[roundNum].time : roundProgression[roundProgression.length -1].time;
-		let nextRoundShapeSize = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSize : roundProgression[roundProgression.length -1].shapeSize;
-		let nextRoundShapeSpeed = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSpeed : roundProgression[roundProgression.length -1].shapeSpeed;
+		roundNum++;
+		let nextRoundSettingsObj = roundProgression[roundProgression.length -1];
+
+		if(roundNum < roundProgression.length){
+			nextRoundSettingsObj = roundProgression[roundNum - 1];
+		}
+
+		// DEBUG console log (TODO: Remove)
+		console.log(nextRoundSettingsObj);
+		
+		let nextRoundShapes = nextRoundSettingsObj.numShapes;
+		let nextRoundTimer = nextRoundSettingsObj.time;
+		let nextRoundShapeSize = nextRoundSettingsObj.shapeSize;
+		let nextRoundShapeSpeed = nextRoundSettingsObj.shapeSpeed;
 
 		let nextRoundShapeSizeLabel = `${nextRoundShapeSize * 100}%`;
 		let nextRoundShapeSpeedLabel = (nextRoundShapeSpeed == 0)? `` : `, moving at ${nextRoundShapeSpeed} units/second`;
 
-		let nextRoundStatusString = `Round ${roundNum + 1} is next! It will have ${nextRoundShapes} shapes at ${nextRoundShapeSizeLabel} of their maximum size${nextRoundShapeSpeedLabel}. You'll have ${nextRoundTimer / 1000} seconds to complete it. <br> If you wish to stop playing press the "Quit to Game Selection" button to properly save this game to your metrics.`;
+		let nextRoundStatusString = `Round ${roundNum} is next! It will have ${nextRoundShapes} shapes at ${nextRoundShapeSizeLabel} of their maximum size${nextRoundShapeSpeedLabel}. You'll have ${nextRoundTimer / 1000} seconds to complete it. <br> If you wish to stop playing press the "Quit to Game Selection" button to properly save this game to your metrics.`;
 		$("#next-round-info-text").show();
 		$("#next-round-info-text").html(nextRoundStatusString);
 		$("#next-round-button").text("Next Round")
-		roundNum++;
 
 		successSound.play();
 	}
@@ -376,16 +385,22 @@ const roundProgression = [
 function nextRound(){
 	$("#round-complete-panel").hide();
 
+	let roundSettingsObj = roundProgression[roundProgression.length -1];
+
 	// If the game is currently over, start a new one at round 1
 	if(timeRemaining <= 0){
 		roundNum = 1;
 	}
 	
-	let nextRoundShapes = (roundNum < roundProgression.length)? roundProgression[roundNum].numShapes : roundProgression[roundProgression.length -1].numShapes;
-	timeRemaining = (roundNum < roundProgression.length)? roundProgression[roundNum].time : roundProgression[roundProgression.length -1].time;
+	if(roundNum < roundProgression.length){
+		roundSettingsObj = roundProgression[roundNum - 1];
+	}
+	
+	let nextRoundShapes = roundSettingsObj.numShapes;
+	timeRemaining = roundSettingsObj.time;
 
-	let nextRoundShapeSize = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSize : roundProgression[roundProgression.length -1].shapeSize;
-	let nextRoundShapeSpeed = (roundNum < roundProgression.length)? roundProgression[roundNum].shapeSpeed : roundProgression[roundProgression.length -1].shapeSpeed;
+	let nextRoundShapeSize = roundSettingsObj.shapeSize;
+	let nextRoundShapeSpeed = roundSettingsObj.shapeSpeed;
 
 	generateShapeList(nextRoundShapes, defaultShapeSize * nextRoundShapeSize);
 
