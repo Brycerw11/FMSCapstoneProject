@@ -13,6 +13,9 @@ let img;
 
 let l = 0;
 let s = true;
+let p = false;
+let time = 0;
+let lastTime = 0;
 
 let carrot; 
 let fryingPan;
@@ -30,6 +33,11 @@ let carrotSlice4;
 let carrotSlice5;
 
 let sauteedCarrots;
+let confetti;
+
+let cutSound;
+let win;
+let sizzle;
 
 let carrotCut = false;
 
@@ -76,6 +84,7 @@ let boardY;
 
 let cutProgress = 0;
 let cuts = 0;
+let cutInProgress = false;
 
 function preload(){
 	img = loadImage('exercise2Instructions.png');
@@ -93,6 +102,10 @@ function preload(){
 	carrotSlice4 = loadImage('CarrotSlice4.png');
 	carrotSlice5 = loadImage('CarrotSlice5.png');
 	sauteedCarrots = loadImage('SauteedCarrots.png');
+	confetti = loadImage('confetti.png');
+	cutSound = loadSound('cutting.mp3');
+	sizzle = loadSound('CookingSounds.mp3');
+	win = loadSound('winBell.mp3');
 }
 
 function setup(){
@@ -150,11 +163,11 @@ function draw(){
 			l = 1;
 			cutting = true;
 		}
-		drawGame1();				
+		drawGame1();
+					
 	}
-
 	
-
+		
 }
 
 function erase(){
@@ -189,7 +202,6 @@ function drawInfo(){
 	fill(255)
 	textSize(20)
 	text('Begin Cooking: Sauteed Carrots', width/2-90,height/2-220)
-	text('(Note: drag slowly while cutting)', width/2-90,height/2-190)
 
 }
 
@@ -202,11 +214,15 @@ function checkCut(){
         mouseY < targetY + tolerance &&
         mouseX > targetLeft &&
         mouseX < targetRight){
-        cutProgress++;
-		console.log("cutProgress: ", cutProgress)
-    }
+		let speed = abs(mouseX-pmouseX);
+        cutProgress += speed/2;
+		cutInProgress = true;
+
+		console.log("cutProgress: ", cutProgress, " speed: ", speed);
+	    }
 
     if (cutProgress > 60){
+		cutSound.play();
         carrotCut = true;
 		background(240);
     }
@@ -314,11 +330,10 @@ function drawGame1() {
 
 	if(carrotSlice5Placed){
 		background(240);
-		image(sauteedCarrots,0,height/3);
+		image(confetti,0,0, width, height);
 
 		textSize(50);
-		fill(30);
-		text("Nicely Done! You made Sauteed Carrots! ", width/2-300, height/2-400);
+		fill(20);
 		
 		strokeWeight(2);
 		stroke(4);
@@ -327,8 +342,23 @@ function drawGame1() {
 
 		strokeWeight(0);
 		fill(255)
-		textSize(26)
-		text('Restart (SCREEN WIP)', width/2-80, height/2-220)
+		textSize(40)
+		text('Restart', width/2-10, height/2-220)
+
+		strokeWeight(2);
+		stroke(4);
+		fill(71, 133, 145);
+		rect(width/2 -190, height/2-100, 500, 300, 20);
+		
+		fill(255);
+		textSize(50);
+		text("Nicely Done! \nYou made Sauteed \nCarrots!", width/2 - 150, height/2);
+
+		if(!p){
+			win.play();
+			p = true;
+		}
+		sizzle.stop();
 
 		finalScreen = true;
 		
@@ -337,7 +367,7 @@ function drawGame1() {
 }
 
 function drawIngredient(ingredient, x, y){
-	image(ingredient, x, y, ingredientWidth * sceneScale, ingredientHeight * sceneScale);
+	image(ingredient, x, y, ingredientWidth * (sceneScale), ingredientHeight * sceneScale);
 }
 
 function mouseClicked(){
@@ -467,6 +497,7 @@ function mouseDragged(){
 function mouseReleased(){
 	cutProgress = 0;
 
+
 	if(draggingPiece === 'carrotTop' && isInsidePan(
 		dragX + carrotTop.width * sceneScale / 2,
 		dragY + carrotTop.height * sceneScale / 2)){
@@ -500,5 +531,10 @@ function isInsidePan(x, y){
 	const panCenterY = height / 6 + 500;
 	const normX = (x - panCenterX) / 250;
 	const normY = (y - panCenterY) / 230;
-	return normX * normX + normY * normY <= 1;
+	if(normX * normX + normY * normY <= 1){
+		sizzle.play();
+		return true;
+	}
+
+	return false;
 }
