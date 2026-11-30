@@ -4,6 +4,10 @@
 
 let debugMode = false;
 
+const settings = JSON.parse(localStorage.getItem("settings") || "{}");
+const audioOn = settings.audioToggle ?? true;
+const audioVolume = Number(settings.volume || "100")/100;
+
 let instructionStepPlayed = 1;
 let instructionStepClosed = null;
 
@@ -15,18 +19,26 @@ const audios = {
 	sus: new Audio("../assets/audio/sus.mp3"),
 };
 
+for (const [_key, value] of Object.entries(audios)) {
+	value.volume = audioVolume;
+}
+
 function playOnce(audio) {
-	audio.loop = false;
-	// if (audio.paused) {
-	audio.currentTime = 0;
-	audio.play();
+	if (audioOn) {
+		audio.loop = false;
+		// if (audio.paused) {
+		audio.currentTime = 0;
+		audio.play();
+	}
 	// }
 }
 
 function playLoop(audio) {
-	audio.currentTime = 0;
-	audio.loop = true;
-	audio.play();
+	if (audioOn) {
+		audio.currentTime = 0;
+		audio.loop = true;
+		audio.play();
+	}
 }
 
 function stopAudio(audio) {
