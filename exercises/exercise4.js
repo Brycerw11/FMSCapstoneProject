@@ -338,8 +338,6 @@ function showRoundCompletePanel(){
 			nextRoundSettingsObj = roundProgression[roundNum - 1];
 		}
 
-		// DEBUG console log (TODO: Remove)
-		console.log(nextRoundSettingsObj);
 		
 		let nextRoundShapes = nextRoundSettingsObj.numShapes;
 		let nextRoundTimer = nextRoundSettingsObj.time;
