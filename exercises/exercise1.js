@@ -4,6 +4,9 @@
 
 let debugMode = false;
 
+let instructionStepPlayed = 1;
+let instructionStepClosed = null;
+
 const audios = {
 	drawing_a_line: new Audio("../assets/audio/drawing_a_line.mp3"),
 	drawSuccess: new Audio("../assets/audio/draw_success.mp3"),
@@ -152,6 +155,42 @@ function draw() {
 		}
 	}
 
+	if (instructionStepPlayed !== instructionStepClosed) {
+		let instructionText;
+		
+		if (instructionStepPlayed == 1) {
+			instructionText = `Welcome to Shape Drawing! To begin, outline the shape displayed on the screen. You can use your mouse or even a touchscreen!`;
+		} else if (instructionStepPlayed === 2) {
+			instructionText = `Great job! Now, drag your newly-drawn shape into the container displayed on-screen.`
+		} else if (instructionStepPlayed === 3) {
+			instructionText = `You've got the hang of it! Repeat the same steps for each new level, and have fun!`;
+		}
+
+		push();
+		// noStroke();
+		stroke(0, 0, 0, 127);
+		strokeWeight(2);
+		fill(255, 255, 255, 200);
+		const gameResultsWidth = 600;
+		const gameResultsHeight = 270;
+		const gameResultsX = gameWidth/2-600/2;
+		const gameResultsY = gameHeight/2-250/2;
+		rect(gameResultsX, gameResultsY, gameResultsWidth, gameResultsHeight, 10);
+		noStroke();
+
+		textAlign(LEFT, TOP);
+		textSize(30);
+		fill(0);
+		textStyle(BOLD);
+		text(`Instructions`, gameResultsX+20, gameResultsY+20);
+		textStyle(NORMAL);
+		text(instructionText, gameResultsX+20, gameResultsY+65, gameResultsWidth-40);
+		textStyle(ITALIC);
+		text(`Press anywhere to close.`, gameResultsX+20, gameResultsY+220);
+
+		pop();
+	}
+
 	if (debugMode) {
 		push();
 		drawPoints(targetPoints, "orange");
@@ -198,7 +237,9 @@ function getLastDrawnPoint() {
 function handlePointerDown() {
 	console.log("mouse pressed");
 
-	if (currentOutlineTarget.gameEnded) {
+	if (instructionStepPlayed !== instructionStepClosed) {
+		instructionStepClosed = instructionStepPlayed;
+	} else if (currentOutlineTarget.gameEnded) {
 		playOnce(audios.dun);
 
 		currentOutlineTarget = {
@@ -227,6 +268,14 @@ function handlePointerDown() {
 			gameEnded: false,
 			gameEndedAt: null,
 		};
+
+		if (instructionStepPlayed < 3) {
+			setTimeout(() => {
+				instructionStepPlayed = 3;
+				if (currentOutlineTarget.userPoints.length >= 1)
+					instructionStepClosed = 3;
+			}, 6000);
+		}
 
 		if (currentOutlineTarget.type === "rectangle") {
 			currentOutlineTarget.width = random(200, 400);
@@ -348,6 +397,8 @@ function handlePointerUp() {
 		// console.log(currentOutlineTarget.almostClosedAt)
 
 		if (currentOutlineTarget.almostClosedAt) {
+			if (instructionStepPlayed < 2) instructionStepPlayed = 2;
+
 			const userPoints = currentOutlineTarget.userPoints;
 
 			currentOutlineTarget.closedAt = Date.now();
