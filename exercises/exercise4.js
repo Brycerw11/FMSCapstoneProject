@@ -15,12 +15,19 @@
 	let defaultShapeSize = Math.round(0.155 * gameWidth);
 	// let defaultShapeSize = 150;
 
-	// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-success-340660/
-	const successSound = new Audio("../assets/audio/success-sfx.mp3");
-	successSound.volume = .75;
-	// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-balloon-inflate-4-184055/
-	const balloonInflateSound = new Audio("../assets/audio/balloon-inflate-3s.mp3");
-	balloonInflateSound.volume = .75 / 2;
+	// #region sound effects
+		// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-success-340660/
+		const successSound = new Audio("../assets/audio/success-sfx.mp3");
+		successSound.volume = .75;
+
+		// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-balloon-inflate-4-184055/
+		const balloonInflateSound = new Audio("../assets/audio/balloon-inflate-3s.mp3");
+		balloonInflateSound.volume = .75 / 2;
+
+		// Sound source for future attribution: https://pixabay.com/sound-effects/film-special-effects-error-mistake-sound-effect-incorrect-answer-437420/
+		const failSound = new Audio("../assets/audio/fail-sfx.mp3");
+		failSound.volume = .75;
+	// #endregion sound effects
 
 	// Vars for the game's core functionality
 	let inGame = false;
@@ -307,6 +314,8 @@ function showRoundCompletePanel(){
 		$("#next-round-info-text").text("Press the Play Again button to restart or use the nav bar to go somewhere else.");
 		
 		$("#next-round-button").text("Play Again");
+
+		failSound.play();
 
 		addGameToMetrics();
 	}
